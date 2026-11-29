@@ -103,6 +103,23 @@ Host git.server.adddress.com
   UserKnownHostsFile /dev/null
 ```
 
+## Updates and security
+
+* [Renovate](https://docs.renovatebot.com) opens pull requests for new
+  g10k releases (`G10K_VERSION` in the `Dockerfile`) and GitHub
+  Actions versions. CI tests and builds those pull requests but
+  doesn't publish an image for Renovate's branches.
+* The base image, `ghcr.io/jchonig/webhook`, isn't pinned: each
+  docker-webhook build triggers a rebuild here with a
+  `repository_dispatch` event.
+* The weekly scheduled build only tests, builds and pushes when the
+  published image has Alpine package updates. Run the Test and Build
+  workflow by hand with `force` to push anyway.
+* A scan runs [Trivy](https://trivy.dev) daily, and after each build
+  from `master`, on the published image, and reports fixable HIGH and
+  CRITICAL vulnerabilities in the repository's Security tab. The scan
+  fails while any are found; a rebuild fixes them.
+
 ## Development
 
 ### Running tests locally
