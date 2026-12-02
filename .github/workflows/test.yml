@@ -7,7 +7,7 @@ on:
   repository_dispatch:
     types: [dependency-updated]
   schedule:
-    - cron: '0 10 * * 0'
+    - cron: '30 8 * * *'
   workflow_dispatch:
     inputs:
       force:

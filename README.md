@@ -112,7 +112,7 @@ Host git.server.adddress.com
 * The base image, `ghcr.io/jchonig/webhook`, isn't pinned: each
   docker-webhook build triggers a rebuild here with a
   `repository_dispatch` event.
-* The weekly scheduled build only tests, builds and pushes when the
+* The daily scheduled build only tests, builds and pushes when the
   published image has Alpine package updates. Run the Test and Build
   workflow by hand with `force` to push anyway.
 * A scan runs [Trivy](https://trivy.dev) daily, and after each build
