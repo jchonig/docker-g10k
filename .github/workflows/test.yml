@@ -276,16 +276,46 @@ jobs:
         if: always()
         run: docker rm -f g10k-test
 
+  # Tag the image with the g10k version it contains, both in full
+  # (0.12.0) and as a major.minor series (0.12). The version is the one
+  # set in the Dockerfile.
+  get-version:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      series: ${{ steps.version.outputs.series }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Get the g10k version
+        id: version
+        run: |
+          version=$(sed -n 's/.*G10K_VERSION=\([^ \\]*\).*/\1/p' Dockerfile)
+          if [[ ! ${version} =~ ^[0-9]+\.[0-9]+(\.[0-9]+)*$ ]]; then
+              echo "Unexpected g10k version '${version}'"
+              exit 1
+          fi
+          IFS=. read -r major minor _ <<< "${version}"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "series=${major}.${minor}" >> "${GITHUB_OUTPUT}"
+          echo "g10k ${version}, series ${major}.${minor}"
+
   # Pushes to Renovate's branches don't publish a branch image; the
   # pull request run still builds the image without pushing it.
   build:
-    needs: [check, test]
+    needs: [check, get-version, test]
     if: >-
       needs.check.outputs.changed == 'true' &&
       !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/renovate/'))
     uses: jchonig/workflows/.github/workflows/docker-build.yml@main
     with:
       image_name: g10k
+      tags: |
+        type=ref,event=branch
+        type=raw,value=latest,enable={{is_default_branch}}
+        type=raw,value=${{ needs.get-version.outputs.version }},enable={{is_default_branch}}
+        type=raw,value=${{ needs.get-version.outputs.series }},enable={{is_default_branch}}
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
