@@ -5,6 +5,14 @@ A container running [g10k](https://github.com/xorpaul/g10k) and
 
 Image hosted at: `ghcr.io/jchonig/g10k`
 
+Tags:
+
+* `latest`: the newest build.
+* `0.12.0`: the newest build with that g10k version.
+* `0.12`: the newest build in that g10k series. Pin this to
+  get rebuilds and fixes without moving to a new g10k series,
+  which can change behavior.
+
 The purpose is to catch webhook posts from a git server and run g10k to
 build puppet environments.
 
