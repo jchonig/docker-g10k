@@ -32,7 +32,7 @@ RUN \
         tar -xzf "${G10K_TARBALL}" -C /usr/local/bin g10k && \
         rm "${G10K_TARBALL}"
 
-COPY root /
+COPY --chmod=u=rwX,go=rX root /
 
 EXPOSE 9000
 
