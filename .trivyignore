@@ -1,0 +1,9 @@
+# Vulnerabilities the scan ignores. Give each one a reason and an
+# expiry date (exp:YYYY-MM-DD), after which the scan reports it again.
+
+# github.com/klauspost/compress v1.18.7 in the g10k release binary:
+# denial of service in the zstd decoder, fixed in 1.20.2. g10k only
+# uses compress/flate (through pgzip), and the zstd package isn't
+# linked into the binary. g10k v0.12.0 is the latest release and
+# upstream still pins v1.18.7; drop this once a release updates it.
+CVE-2026-116591 exp:2027-03-11

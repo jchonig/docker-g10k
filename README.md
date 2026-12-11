@@ -118,7 +118,10 @@ Host git.server.adddress.com
 * A scan runs [Trivy](https://trivy.dev) daily, and after each build
   from `master`, on the published image, and reports fixable HIGH and
   CRITICAL vulnerabilities in the repository's Security tab. The scan
-  fails while any are found; a rebuild fixes them.
+  fails while any are found; a rebuild usually fixes them. A finding
+  that doesn't affect the image, such as one in a package the g10k
+  binary doesn't link, can be listed in `.trivyignore` with a reason
+  and an expiry date.
 
 ## Development
 
