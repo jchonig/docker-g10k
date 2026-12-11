@@ -32,6 +32,11 @@ jobs:
       contents: read
       security-events: write
     steps:
+      # For .trivyignore
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
       - name: Pull the published image
         run: docker pull --platform linux/amd64 "${IMAGE}"
 
@@ -41,7 +46,8 @@ jobs:
               docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
                      -v "${RUNNER_TEMP}/trivy:/root/.cache" -v "${PWD}:/out" \
                      "${TRIVY}" image --quiet --scanners vuln --ignore-unfixed \
-                     --severity HIGH,CRITICAL "$@" "${IMAGE}"
+                     --severity HIGH,CRITICAL --ignorefile /out/.trivyignore \
+                     "$@" "${IMAGE}"
           }
           trivy --format sarif --output /out/trivy.sarif
           trivy --format table --output /out/trivy.txt
@@ -57,9 +63,10 @@ jobs:
       - name: Fail on fixable vulnerabilities
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                 -v "${RUNNER_TEMP}/trivy:/root/.cache" \
+                 -v "${RUNNER_TEMP}/trivy:/root/.cache" -v "${PWD}:/out:ro" \
                  "${TRIVY}" image --quiet --scanners vuln --ignore-unfixed \
-                 --severity HIGH,CRITICAL --exit-code 1 "${IMAGE}" > /dev/null
+                 --severity HIGH,CRITICAL --ignorefile /out/.trivyignore \
+                 --exit-code 1 "${IMAGE}" > /dev/null
 
   keepalive:
     if: github.event_name == 'schedule'
