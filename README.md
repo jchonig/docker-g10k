@@ -105,10 +105,14 @@ Host git.server.adddress.com
 
 ## Updates and security
 
+* g10k is built from source in a `golang:alpine` build stage rather
+  than installed from the release binary, so Go security fixes reach
+  the image with each `golang` image update instead of waiting for a
+  g10k release.
 * [Renovate](https://docs.renovatebot.com) opens pull requests for new
-  g10k releases (`G10K_VERSION` in the `Dockerfile`) and GitHub
-  Actions versions. CI tests and builds those pull requests but
-  doesn't publish an image for Renovate's branches.
+  g10k releases (`G10K_VERSION` in the `Dockerfile`), `golang` image
+  digests and GitHub Actions versions. CI tests and builds those pull
+  requests but doesn't publish an image for Renovate's branches.
 * The base image, `ghcr.io/jchonig/webhook`, isn't pinned: each
   docker-webhook build triggers a rebuild here with a
   `repository_dispatch` event.

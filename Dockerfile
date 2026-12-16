@@ -1,12 +1,31 @@
 # check=skip=SecretsUsedInArgOrEnv
 ARG PLATFORM=linux/amd64
+ARG G10K_VERSION=0.12.0
+
+# Build g10k from source rather than installing the release binary, so
+# it gets the Go fixes in each golang image update instead of waiting
+# for a g10k release. go install verifies the module against the Go
+# checksum database.
+FROM --platform=$PLATFORM golang:alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
+
+ARG G10K_VERSION
+
+ENV \
+        CGO_ENABLED=0 \
+        GOBIN=/out
+
+RUN \
+    echo "**** build g10k ****" && \
+        go install -trimpath \
+           -ldflags "-s -w -X main.buildversion=${G10K_VERSION}" \
+           "github.com/voxpupuli/g10k/cmd/g10k@v${G10K_VERSION}"
 
 FROM --platform=$PLATFORM ghcr.io/jchonig/webhook
 
-ARG PLATFORM
+ARG G10K_VERSION
 
 ENV \
-        G10K_VERSION=0.12.0 \
+        G10K_VERSION=${G10K_VERSION} \
         G10K_TIMEOUT=60 \
         HOOK_SECRET= \
         HOOK_COMMAND=/usr/local/lib/push-to-g10k \
@@ -17,15 +36,7 @@ ENV \
 
 WORKDIR /tmp
 
-RUN \
-    echo "**** install g10k ****" && \
-        G10K_OS=${PLATFORM%%/*} && \
-        G10K_ARCH=${PLATFORM##*/} && \
-        G10K_TARBALL="g10k_${G10K_VERSION}_${G10K_OS}_${G10K_ARCH}.tar.gz" && \
-        curl -fsSLO "https://github.com/voxpupuli/g10k/releases/download/v${G10K_VERSION}/${G10K_TARBALL}" && \
-        curl -fsSL "https://github.com/voxpupuli/g10k/releases/download/v${G10K_VERSION}/checksums.txt" | grep " ${G10K_TARBALL}\$" | sha256sum -c - && \
-        tar -xzf "${G10K_TARBALL}" -C /usr/local/bin g10k && \
-        rm "${G10K_TARBALL}"
+COPY --from=build /out/g10k /usr/local/bin/g10k
 
 COPY --chmod=u=rwX,go=rX root /
 
