@@ -277,8 +277,8 @@ jobs:
         run: docker rm -f g10k-test
 
   # Tag the image with the g10k version it contains, both in full
-  # (0.12.0) and as a major.minor series (0.12). The version is the one
-  # set in the Dockerfile.
+  # (0.12.0) and as a major.minor series (0.12). The version is the
+  # Dockerfile's G10K_VERSION build argument.
   get-version:
     needs: check
     if: needs.check.outputs.changed == 'true'
@@ -291,7 +291,7 @@ jobs:
       - name: Get the g10k version
         id: version
         run: |
-          version=$(sed -n 's/.*G10K_VERSION=\([^ \\]*\).*/\1/p' Dockerfile)
+          version=$(sed -n 's/^ARG G10K_VERSION=//p' Dockerfile)
           if [[ ! ${version} =~ ^[0-9]+\.[0-9]+(\.[0-9]+)*$ ]]; then
               echo "Unexpected g10k version '${version}'"
               exit 1
