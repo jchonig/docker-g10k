@@ -6,7 +6,7 @@ ARG G10K_VERSION=0.12.0
 # it gets the Go fixes in each golang image update instead of waiting
 # for a g10k release. go install verifies the module against the Go
 # checksum database.
-FROM --platform=$PLATFORM golang:alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
+FROM --platform=$PLATFORM golang:alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 
 ARG G10K_VERSION
 
